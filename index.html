@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CVBuilder — Crea il tuo Curriculum</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#eef0f4;--white:#fff;--accent:#4f46e5;--accent-light:#eef2ff;--accent-dark:#4338ca;--text-dark:#111827;--text:#4b5563;--muted:#9ca3af;--border:#e5e7eb;--red:#ef4444;--green:#10b981}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);font-size:14px;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased}
+
+.app{display:grid;grid-template-columns:420px 1fr;height:100vh}
+
+/* LEFT - FORM */
+.form-panel{overflow-y:auto;background:var(--white);border-right:1px solid var(--border)}
+.form-header{padding:22px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--white);z-index:10}
+.form-header h1{font-size:20px;font-weight:800;color:var(--text-dark);letter-spacing:-.5px}
+.form-header h1 span{color:var(--accent)}
+.form-header p{font-size:11px;color:var(--muted);margin-top:2px}
+
+.form-section{padding:20px 24px;border-bottom:1px solid var(--border)}
+.form-section h2{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.5px;margin-bottom:4px;text-transform:uppercase}
+.fg input,.fg textarea,.fg select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;color:var(--text-dark);outline:none;background:var(--bg);transition:border-color .15s}
+.fg input:focus,.fg textarea:focus{border-color:var(--accent);background:var(--white)}
+.fg textarea{resize:vertical;min-height:60px}
+
+.entry-card{background:var(--bg);border-radius:10px;padding:14px;margin-bottom:10px;position:relative}
+.entry-card .ec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.entry-card .ec-title{font-size:12px;font-weight:700;color:var(--text-dark)}
+.entry-del{width:24px;height:24px;border-radius:6px;border:none;background:transparent;color:var(--red);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.entry-del:hover{background:var(--red);color:#fff}
+
+.btn-add-entry{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:1.5px dashed var(--accent);background:transparent;color:var(--accent);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;width:100%}
+.btn-add-entry:hover{background:var(--accent-light)}
+
+/* Skills */
+.skill-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.skill-tag{padding:5px 12px;border-radius:6px;background:var(--accent-light);color:var(--accent);font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.skill-tag button{background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0}
+.skill-input-row{display:flex;gap:6px}
+.skill-input-row input{flex:1}
+.skill-input-row button{padding:8px 14px;border-radius:8px;background:var(--accent);color:#fff;border:none;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+
+/* RIGHT - PREVIEW */
+.preview-panel{overflow-y:auto;padding:32px;display:flex;flex-direction:column;align-items:center;background:var(--bg)}
+.preview-toolbar{display:flex;gap:8px;margin-bottom:20px}
+.tool-btn{padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--white);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--text);transition:all .15s;display:flex;align-items:center;gap:5px}
+.tool-btn:hover{border-color:var(--accent);color:var(--accent)}
+.tool-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* CV DOCUMENT */
+.cv-page{width:595px;min-height:842px;background:var(--white);box-shadow:0 4px 24px rgba(0,0,0,.08);padding:0;font-family:'Crimson Text',Georgia,serif;color:#333;font-size:11px;line-height:1.5;display:grid;grid-template-columns:200px 1fr}
+
+.cv-sidebar{background:#1e1b2e;color:#fff;padding:32px 24px}
+.cv-avatar{width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.1);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;font-family:'Outfit',sans-serif;border:3px solid rgba(255,255,255,.15)}
+.cv-name-side{text-align:center;font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px}
+.cv-role-side{text-align:center;font-family:'Outfit',sans-serif;font-size:10px;color:rgba(255,255,255,.5);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px}
+
+.cv-section-side{margin-bottom:24px}
+.cv-section-side h3{font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08)}
+.cv-info-line{font-family:'Outfit',sans-serif;font-size:11px;color:rgba(255,255,255,.7);margin-bottom:6px;display:flex;align-items:flex-start;gap:6px;line-height:1.4}
+.cv-skill-bar{margin-bottom:8px}
+.cv-skill-name{font-family:'Outfit',sans-serif;font-size:10px;color:rgba(255,255,255,.6);margin-bottom:3px}
+.cv-skill-track{height:4px;background:rgba(255,255,255,.1);border-radius:2px}
+.cv-skill-fill{height:100%;background:#fff;border-radius:2px}
+.cv-lang{display:flex;justify-content:space-between;font-family:'Outfit',sans-serif;font-size:11px;color:rgba(255,255,255,.6);margin-bottom:6px}
+.cv-lang .level{color:rgba(255,255,255,.9);font-weight:600}
+
+.cv-main{padding:32px 28px}
+.cv-main-section{margin-bottom:24px}
+.cv-main-section h2{font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#4f46e5;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid #eef2ff}
+.cv-summary{font-size:12px;line-height:1.8;color:#555}
+.cv-exp{margin-bottom:16px}
+.cv-exp .period{font-family:'Outfit',sans-serif;font-size:10px;color:#9ca3af;font-weight:600;letter-spacing:1px}
+.cv-exp .role{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#111;margin:2px 0}
+.cv-exp .company{font-family:'Outfit',sans-serif;font-size:11px;color:#4f46e5;font-weight:600}
+.cv-exp .desc{font-size:11px;color:#555;line-height:1.7;margin-top:4px}
+.cv-edu{margin-bottom:12px}
+.cv-edu .period{font-family:'Outfit',sans-serif;font-size:10px;color:#9ca3af;font-weight:600}
+.cv-edu .degree{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:#111;margin:2px 0}
+.cv-edu .school{font-family:'Outfit',sans-serif;font-size:11px;color:#666}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#fff;padding:12px 28px;border-radius:10px;font-size:13px;font-weight:600;z-index:200;opacity:0;transition:all .3s;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:1000px){.app{grid-template-columns:1fr}.preview-panel{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- FORM -->
+<div class="form-panel">
+  <div class="form-header"><h1>CV<span>Builder</span></h1><p>Compila i campi e il CV si aggiorna in tempo reale</p></div>
+
+  <div class="form-section">
+    <h2>👤 Dati Personali</h2>
+    <div class="form-row">
+      <div class="fg"><label>Nome</label><input id="f-nome" value="Alessandro" oninput="render()"></div>
+      <div class="fg"><label>Cognome</label><input id="f-cognome" value="Ferretti" oninput="render()"></div>
+    </div>
+    <div class="fg"><label>Ruolo / Titolo</label><input id="f-ruolo" value="UX/UI Designer" oninput="render()"></div>
+    <div class="form-row">
+      <div class="fg"><label>Email</label><input id="f-email" value="hello@aferretti.it" oninput="render()"></div>
+      <div class="fg"><label>Telefono</label><input id="f-tel" value="+39 333 123 4567" oninput="render()"></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Città</label><input id="f-citta" value="Milano, Italia" oninput="render()"></div>
+      <div class="fg"><label>Sito Web</label><input id="f-sito" value="aferretti.it" oninput="render()"></div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h2>📄 Profilo</h2>
+    <div class="fg"><textarea id="f-summary" rows="4" oninput="render()">UX/UI Designer con 8 anni di esperienza nella progettazione di prodotti digitali. Specializzato in user research, design system e prototipazione. Approccio data-driven con forte attenzione ai dettagli e all'accessibilità.</textarea></div>
+  </div>
+
+  <div class="form-section">
+    <h2>💼 Esperienza Lavorativa</h2>
+    <div id="exp-list"></div>
+    <button class="btn-add-entry" onclick="addExp()">+ Aggiungi Esperienza</button>
+  </div>
+
+  <div class="form-section">
+    <h2>🎓 Formazione</h2>
+    <div id="edu-list"></div>
+    <button class="btn-add-entry" onclick="addEdu()">+ Aggiungi Titolo</button>
+  </div>
+
+  <div class="form-section">
+    <h2>🛠️ Competenze</h2>
+    <div class="skill-tags" id="skill-tags"></div>
+    <div class="skill-input-row"><input id="f-newskill" placeholder="Es. Figma, React, SEO..." onkeydown="if(event.key==='Enter')addSkill()"><button onclick="addSkill()">Aggiungi</button></div>
+  </div>
+
+  <div class="form-section">
+    <h2>🌍 Lingue</h2>
+    <div id="lang-list"></div>
+    <button class="btn-add-entry" onclick="addLang()">+ Aggiungi Lingua</button>
+  </div>
+</div>
+
+<!-- PREVIEW -->
+<div class="preview-panel">
+  <div class="preview-toolbar">
+    <button class="tool-btn primary" onclick="toast('PDF generato! (demo)')">📄 Scarica PDF</button>
+    <button class="tool-btn" onclick="toast('Link copiato!')">🔗 Condividi</button>
+    <button class="tool-btn" onclick="toast('Stampato! (demo)')">🖨️ Stampa</button>
+  </div>
+  <div class="cv-page" id="cvPage"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let experiences = [
+  { periodo: "2022 — Presente", ruolo: "Senior UX Designer", azienda: "NovaTech Solutions, Milano", desc: "Lead designer per piattaforma SaaS. Gestione design system, coordinamento team di 4 designer. Incremento conversioni +34%." },
+  { periodo: "2019 — 2022", ruolo: "UX/UI Designer", azienda: "DigitalWave Agency, Roma", desc: "Progettazione interfacce per 30+ clienti. Specializzazione e-commerce e mobile app." },
+  { periodo: "2017 — 2019", ruolo: "Junior Designer", azienda: "Studio Creativo Bianchi, Torino", desc: "Progetti per PMI locali, branding, web design. Apprendimento Figma e design thinking." },
+];
+let education = [
+  { periodo: "2013 — 2017", titolo: "Laurea in Design della Comunicazione", scuola: "Politecnico di Torino" },
+  { periodo: "2020", titolo: "Google UX Design Certificate", scuola: "Google / Coursera" },
+];
+let skills = ["Figma", "Sketch", "User Research", "Prototyping", "Design System", "HTML/CSS", "React", "Motion Design", "Accessibility", "Agile/Scrum"];
+let languages = [
+  { lingua: "Italiano", livello: "Madrelingua" },
+  { lingua: "Inglese", livello: "C1 — Avanzato" },
+  { lingua: "Spagnolo", livello: "B1 — Intermedio" },
+];
+
+function $(id){return document.getElementById(id)}
+function toast(msg){const t=$("toast");t.textContent="✓ "+msg;t.className="toast show";setTimeout(()=>t.className="toast",3000)}
+
+function render() { renderForm(); renderCV(); }
+
+function renderForm() {
+  // Experiences
+  $("exp-list").innerHTML = experiences.map((e, i) => `
+    <div class="entry-card"><div class="ec-header"><span class="ec-title">Esperienza ${i+1}</span><button class="entry-del" onclick="experiences.splice(${i},1);render()">✕</button></div>
+    <div class="fg"><label>Periodo</label><input value="${e.periodo}" oninput="experiences[${i}].periodo=this.value;renderCV()"></div>
+    <div class="fg"><label>Ruolo</label><input value="${e.ruolo}" oninput="experiences[${i}].ruolo=this.value;renderCV()"></div>
+    <div class="fg"><label>Azienda</label><input value="${e.azienda}" oninput="experiences[${i}].azienda=this.value;renderCV()"></div>
+    <div class="fg"><label>Descrizione</label><textarea rows="2" oninput="experiences[${i}].desc=this.value;renderCV()">${e.desc}</textarea></div>
+    </div>`).join("");
+
+  // Education
+  $("edu-list").innerHTML = education.map((e, i) => `
+    <div class="entry-card"><div class="ec-header"><span class="ec-title">Titolo ${i+1}</span><button class="entry-del" onclick="education.splice(${i},1);render()">✕</button></div>
+    <div class="fg"><label>Periodo</label><input value="${e.periodo}" oninput="education[${i}].periodo=this.value;renderCV()"></div>
+    <div class="fg"><label>Titolo</label><input value="${e.titolo}" oninput="education[${i}].titolo=this.value;renderCV()"></div>
+    <div class="fg"><label>Istituto</label><input value="${e.scuola}" oninput="education[${i}].scuola=this.value;renderCV()"></div>
+    </div>`).join("");
+
+  // Skills
+  $("skill-tags").innerHTML = skills.map((s, i) => `<span class="skill-tag">${s}<button onclick="skills.splice(${i},1);render()">✕</button></span>`).join("");
+
+  // Languages
+  $("lang-list").innerHTML = languages.map((l, i) => `
+    <div class="entry-card"><div class="ec-header"><span class="ec-title">${l.lingua}</span><button class="entry-del" onclick="languages.splice(${i},1);render()">✕</button></div>
+    <div class="form-row">
+      <div class="fg"><label>Lingua</label><input value="${l.lingua}" oninput="languages[${i}].lingua=this.value;renderCV()"></div>
+      <div class="fg"><label>Livello</label><input value="${l.livello}" oninput="languages[${i}].livello=this.value;renderCV()"></div>
+    </div></div>`).join("");
+}
+
+function addExp() { experiences.push({ periodo: "", ruolo: "", azienda: "", desc: "" }); render(); }
+function addEdu() { education.push({ periodo: "", titolo: "", scuola: "" }); render(); }
+function addSkill() { const v = $("f-newskill").value.trim(); if (!v) return; skills.push(v); $("f-newskill").value = ""; render(); }
+function addLang() { languages.push({ lingua: "", livello: "" }); render(); }
+
+function renderCV() {
+  const nome = $("f-nome").value;
+  const cognome = $("f-cognome").value;
+  const ruolo = $("f-ruolo").value;
+  const email = $("f-email").value;
+  const tel = $("f-tel").value;
+  const citta = $("f-citta").value;
+  const sito = $("f-sito").value;
+  const summary = $("f-summary").value;
+  const initials = (nome[0] || "") + (cognome[0] || "");
+
+  $("cvPage").innerHTML = `
+    <div class="cv-sidebar">
+      <div class="cv-avatar">${initials}</div>
+      <div class="cv-name-side">${nome} ${cognome}</div>
+      <div class="cv-role-side">${ruolo}</div>
+
+      <div class="cv-section-side"><h3>Contatti</h3>
+        ${email ? `<div class="cv-info-line">📧 ${email}</div>` : ""}
+        ${tel ? `<div class="cv-info-line">📞 ${tel}</div>` : ""}
+        ${citta ? `<div class="cv-info-line">📍 ${citta}</div>` : ""}
+        ${sito ? `<div class="cv-info-line">🌐 ${sito}</div>` : ""}
+      </div>
+
+      ${skills.length ? `<div class="cv-section-side"><h3>Competenze</h3>
+        ${skills.map((s, i) => `<div class="cv-skill-bar"><div class="cv-skill-name">${s}</div><div class="cv-skill-track"><div class="cv-skill-fill" style="width:${Math.max(50, 95 - i * 5)}%"></div></div></div>`).join("")}
+      </div>` : ""}
+
+      ${languages.length ? `<div class="cv-section-side"><h3>Lingue</h3>
+        ${languages.map(l => `<div class="cv-lang"><span>${l.lingua}</span><span class="level">${l.livello}</span></div>`).join("")}
+      </div>` : ""}
+    </div>
+
+    <div class="cv-main">
+      ${summary ? `<div class="cv-main-section"><h2>Profilo</h2><p class="cv-summary">${summary}</p></div>` : ""}
+
+      ${experiences.length ? `<div class="cv-main-section"><h2>Esperienza Lavorativa</h2>
+        ${experiences.map(e => `<div class="cv-exp"><div class="period">${e.periodo}</div><div class="role">${e.ruolo}</div><div class="company">${e.azienda}</div>${e.desc ? `<div class="desc">${e.desc}</div>` : ""}</div>`).join("")}
+      </div>` : ""}
+
+      ${education.length ? `<div class="cv-main-section"><h2>Formazione</h2>
+        ${education.map(e => `<div class="cv-edu"><div class="period">${e.periodo}</div><div class="degree">${e.titolo}</div><div class="school">${e.scuola}</div></div>`).join("")}
+      </div>` : ""}
+    </div>`;
+}
+
+render();
+</script>
+</body>
+</html>
